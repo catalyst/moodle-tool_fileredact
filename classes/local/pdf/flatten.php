@@ -83,6 +83,8 @@ class flatten implements redaction_method {
                 throw new \coding_exception('Invalid PDF flattening quality setting');
             }
             $resolutionflag = " -r$quality";
+
+            // Add supported downsampling flags for images, Ghostscript >= 8.14 required.
             $imageflags = " -dDownsampleColorImages=true -dColorImageResolution=$quality"
                 . " -dDownsampleGrayImages=true -dGrayImageResolution=$quality"
                 . " -dDownsampleMonoImages=true -dMonoImageResolution=$resolutions[$quality]";

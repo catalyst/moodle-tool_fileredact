@@ -19,6 +19,7 @@ File redact is a tool which processes files and strips various content from them
 | Moodle version | Branch           | PHP |
 |----------------|------------------|-----|
 | 3.9            | MOODLE_39_STABLE | 7.4 |
+| 4.5            | MOODLE_405_STABLE | 8.1 |
 
 ## Dependencies
 
@@ -27,13 +28,19 @@ For the following settings, you will need to install their associated dependenci
 | Setting  | Details|
 |-------------------|------------------|
 | jpgstripexifenabled | Remove EXIF from JPEG images. <br><small>Requires **exiftool** installed</small>
-| pdfflattenenabled | Remove JS, Actions, etc from PDF by flattening it. <br><small>Requires **ghostscript (gs)** installed and configured as Moodle's path to Ghostscript</small>
+| pdfflattenenabled | Remove JS, Actions, etc from PDF by flattening it. <br><small>Requires **ghostscript (gs) >= 8.14** installed and configured as Moodle's path to Ghostscript</small>
 
 The PDF flattening quality setting defaults to Ghostscript's own settings. The
 150 dpi, 225 dpi and 300 dpi options set the resolution for rasterized pages and downsample
 colour and grayscale images to that resolution, and monochrome images to twice
 that resolution. Lower resolutions can reduce file growth at the cost of image
 detail; the flattened PDF can still be larger than the original.
+
+The downsampling parameters are documented as far back as
+[Ghostscript 8.14](https://web.mit.edu/ghostscript/src/ghostscript-8.14/doc/Ps2pdf.htm#Options).
+That is not a minimum version for this plugin: PDF flattening also requires a
+Ghostscript build containing both the `ps2write` and `pdfwrite` devices. You can run
+`gs --version` to check the version and `gs -h` to list the available devices.
 
 ## Installation
 
