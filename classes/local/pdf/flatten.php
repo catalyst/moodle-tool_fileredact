@@ -74,12 +74,21 @@ class flatten implements redaction_method {
         $tempdstarg = \escapeshellarg($dst);
         $tempsrcarg = \escapeshellarg($src);
         $sharedflags = '-dSAFER -dBATCH -dNOPAUSE';
-        $imageflags = '-dDownsampleColorImages=true -dColorImageResolution=150 '
-            . '-dDownsampleGrayImages=true -dGrayImageResolution=150 '
-            . '-dDownsampleMonoImages=true -dMonoImageResolution=300';
+        $quality = get_config('tool_fileredact', 'pdfquality');
+        $resolutionflag = '';
+        $imageflags = '';
+        if ($quality !== false && $quality !== 'default') {
+            $resolutions = ['150' => 300, '225' => 450, '300' => 600];
+            if (!isset($resolutions[$quality])) {
+                throw new \coding_exception('Invalid PDF flattening quality setting');
+            }
+            $resolutionflag = " -r$quality";
+            $imageflags = " -dDownsampleColorImages=true -dColorImageResolution=$quality"
+                . " -dDownsampleGrayImages=true -dGrayImageResolution=$quality"
+                . " -dDownsampleMonoImages=true -dMonoImageResolution=$resolutions[$quality]";
+        }
         // Use a 2 stage execution pipeline via a GS intermediate language that does not support active elements like Javascript.
-        // Limit the resolution used when ps2write must rasterize transparent pages.
-        return "$gsexec -sDEVICE=ps2write -r150 $sharedflags -sOutputFile=$intermediate $tempsrcarg"
-            . " && $gsexec -sDEVICE=pdfwrite $sharedflags $imageflags -sOutputFile=$tempdstarg $intermediate";
+        return "$gsexec -sDEVICE=ps2write$resolutionflag $sharedflags -sOutputFile=$intermediate $tempsrcarg"
+            . " && $gsexec -sDEVICE=pdfwrite $sharedflags$imageflags -sOutputFile=$tempdstarg $intermediate";
     }
 }

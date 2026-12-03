@@ -49,8 +49,17 @@ class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
 
     /**
      * Test to ensure the pdf comes out flattened, and contain no JS markers.
+     *
+     * @dataProvider quality_provider
+     * @param string|false $quality Quality setting, or false for an unset setting.
      */
-    public function test_flattening_removes_js_markers() {
+    public function test_flattening_removes_js_markers($quality) {
+        $this->resetAfterTest();
+        if ($quality === false) {
+            unset_config('pdfquality', 'tool_fileredact');
+        } else {
+            set_config('pdfquality', $quality, 'tool_fileredact');
+        }
         $pathname = $this->get_copy_of(__DIR__ . '/fixtures/js-link.pdf');
 
         // Convert example PDF.
@@ -61,6 +70,66 @@ class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
         $output = implode($output);
         $this->compatible_assertStringNotContainsString('/JavaScript', $output);
         $this->compatible_assertStringNotContainsString('/JS', $output);
+    }
+
+    /**
+     * Quality settings accepted by the PDF flattener.
+     *
+     * @return array
+     */
+    public static function quality_provider(): array {
+        return [
+            'unset' => [false],
+            'default' => ['default'],
+            '150 dpi' => ['150'],
+            '225 dpi' => ['225'],
+            '300 dpi' => ['300'],
+        ];
+    }
+
+    /**
+     * Verify the selected quality changes both Ghostscript stages.
+     */
+    public function test_quality_command(): void {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $CFG->pathtogs = '/path with spaces/gs';
+        $method = new \ReflectionMethod(pdf\flatten::class, 'get_gs_command');
+        $method->setAccessible(true);
+        $intermediate = escapeshellarg(get_request_storage_directory() . '/pdftemp');
+        $prefix = "'/path with spaces/gs' -sDEVICE=ps2write";
+        $shared = '-dSAFER -dBATCH -dNOPAUSE';
+        $firstoutput = " -sOutputFile=$intermediate '/source file.pdf'";
+        $second = " && '/path with spaces/gs' -sDEVICE=pdfwrite $shared";
+        $secondoutput = " -sOutputFile='/destination file.pdf' $intermediate";
+
+        unset_config('pdfquality', 'tool_fileredact');
+        $default = "$prefix $shared$firstoutput$second$secondoutput";
+        $this->assertSame($default, $method->invoke(new pdf\flatten(), '/source file.pdf', '/destination file.pdf'));
+        set_config('pdfquality', 'default', 'tool_fileredact');
+        $this->assertSame($default, $method->invoke(new pdf\flatten(), '/source file.pdf', '/destination file.pdf'));
+
+        foreach (['150' => 300, '225' => 450, '300' => 600] as $resolution => $mono) {
+            set_config('pdfquality', $resolution, 'tool_fileredact');
+            $imageflags = " -dDownsampleColorImages=true -dColorImageResolution=$resolution"
+                . " -dDownsampleGrayImages=true -dGrayImageResolution=$resolution"
+                . " -dDownsampleMonoImages=true -dMonoImageResolution=$mono";
+            $expected = "$prefix -r$resolution $shared$firstoutput$second$imageflags$secondoutput";
+            $this->assertSame($expected, $method->invoke(new pdf\flatten(), '/source file.pdf', '/destination file.pdf'));
+        }
+    }
+
+    /**
+     * Reject invalid settings instead of passing them to the shell.
+     */
+    public function test_invalid_quality(): void {
+        $this->resetAfterTest();
+        set_config('pdfquality', 'invalid', 'tool_fileredact');
+        $method = new \ReflectionMethod(pdf\flatten::class, 'get_gs_command');
+        $method->setAccessible(true);
+        $this->expectException(\coding_exception::class);
+        $method->invoke(new pdf\flatten(), '/source.pdf', '/destination.pdf');
     }
 
     /**

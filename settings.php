@@ -61,6 +61,18 @@ if ($hassiteconfig) {
             get_string('pdfflattenenabled_help', 'tool_fileredact'),
             '1'
         ));
+        $settings->add(new admin_setting_configselect(
+            'tool_fileredact/pdfquality',
+            get_string('pdfquality', 'tool_fileredact'),
+            get_string('pdfquality_help', 'tool_fileredact'),
+            'default',
+            [
+                'default' => get_string('pdfquality:default', 'tool_fileredact'),
+                '150' => get_string('pdfquality:150', 'tool_fileredact'),
+                '225' => get_string('pdfquality:225', 'tool_fileredact'),
+                '300' => get_string('pdfquality:300', 'tool_fileredact'),
+            ]
+        ));
 
         // JPG EXIF stripping.
         $settings->add(new admin_setting_configcheckbox(

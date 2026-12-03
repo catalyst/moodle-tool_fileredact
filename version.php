@@ -25,8 +25,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2025062400;
-$plugin->release = 2025062400;
+$plugin->version = 2026120300;
+$plugin->release = 2026120300;
 $plugin->requires = 2017051500;    // Moodle 3.3 for Totara support.
 $plugin->supported = [405, 405];     // Supports Moodle 3.5 or later.
 

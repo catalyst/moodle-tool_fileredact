@@ -27,12 +27,13 @@ For the following settings, you will need to install their associated dependenci
 | Setting  | Details|
 |-------------------|------------------|
 | jpgstripexifenabled | Remove EXIF from JPEG images. <br><small>Requires **exiftool** installed</small>
-| pdflattenenabled | Remove JS, Actions, etc from PDF by flattening it. <br><small>Requires **ghostscript (gs)** installed</small> <br><small>Requires **strings** installed</small>
+| pdfflattenenabled | Remove JS, Actions, etc from PDF by flattening it. <br><small>Requires **ghostscript (gs)** installed and configured as Moodle's path to Ghostscript</small>
 
-PDF flattening rasterizes transparent pages at 150 dpi and downsamples high-resolution
-colour and grayscale images to 150 dpi and monochrome images to 300 dpi. This
-reduces file growth at the cost of image detail; the flattened PDF can still be
-larger than the original.
+The PDF flattening quality setting defaults to Ghostscript's own settings. The
+150 dpi, 225 dpi and 300 dpi options set the resolution for rasterized pages and downsample
+colour and grayscale images to that resolution, and monochrome images to twice
+that resolution. Lower resolutions can reduce file growth at the cost of image
+detail; the flattened PDF can still be larger than the original.
 
 ## Installation
 
