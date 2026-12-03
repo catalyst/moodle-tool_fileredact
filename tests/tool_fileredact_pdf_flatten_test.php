@@ -43,8 +43,8 @@ final class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
         // Ensure example pdf DOES contain javascript markers.
         exec('strings ' . $pathname, $output);
         $output = implode($output);
-        $this->compatible_assertStringContainsString('/JavaScript', $output);
-        $this->compatible_assertStringContainsString('/JS', $output);
+        $this->compatible_assert_string_contains_string('/JavaScript', $output);
+        $this->compatible_assert_string_contains_string('/JS', $output);
     }
 
     /**
@@ -68,8 +68,8 @@ final class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
         // Ensure the final pdf does NOT contain javascript markers, thus indicating it was flattened.
         exec('strings ' . $pathname, $output);
         $output = implode($output);
-        $this->compatible_assertStringNotContainsString('/JavaScript', $output);
-        $this->compatible_assertStringNotContainsString('/JS', $output);
+        $this->compatible_assert_string_not_contains_string('/JavaScript', $output);
+        $this->compatible_assert_string_not_contains_string('/JS', $output);
     }
 
     /**

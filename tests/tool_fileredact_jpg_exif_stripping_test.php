@@ -43,8 +43,8 @@ final class tool_fileredact_jpg_exif_stripping_test extends \advanced_testcase {
         $exiftoolexec = \escapeshellarg('exiftool');
         exec("$exiftoolexec $pathname", $output);
         $output = implode($output);
-        $this->compatible_assertStringContainsString('GPS Latitude', $output);
-        $this->compatible_assertStringContainsString('GPS Longitude', $output);
+        $this->compatible_assert_string_contains_string('GPS Latitude', $output);
+        $this->compatible_assert_string_contains_string('GPS Longitude', $output);
     }
 
     /**
@@ -60,8 +60,8 @@ final class tool_fileredact_jpg_exif_stripping_test extends \advanced_testcase {
         $exiftoolexec = \escapeshellarg('exiftool');
         exec("$exiftoolexec $pathname", $output);
         $output = implode($output);
-        $this->compatible_assertStringNotContainsString('GPS Latitude', $output);
-        $this->compatible_assertStringNotContainsString('GPS Longitude', $output);
+        $this->compatible_assert_string_not_contains_string('GPS Latitude', $output);
+        $this->compatible_assert_string_not_contains_string('GPS Longitude', $output);
     }
 
     /**
