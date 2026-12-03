@@ -70,11 +70,16 @@ class flatten implements redaction_method {
         global $CFG;
 
         $gsexec = \escapeshellarg($CFG->pathtogs);
-        $intermediate = get_request_storage_directory() . '/pdftemp';
+        $intermediate = \escapeshellarg(get_request_storage_directory() . '/pdftemp');
         $tempdstarg = \escapeshellarg($dst);
         $tempsrcarg = \escapeshellarg($src);
         $sharedflags = '-dSAFER -dBATCH -dNOPAUSE';
+        $imageflags = '-dDownsampleColorImages=true -dColorImageResolution=150 '
+            . '-dDownsampleGrayImages=true -dGrayImageResolution=150 '
+            . '-dDownsampleMonoImages=true -dMonoImageResolution=300';
         // Use a 2 stage execution pipeline via a GS intermediate language that does not support active elements like Javascript.
-        return "$gsexec -sDEVICE=ps2write $sharedflags -sOutputFile=$intermediate $tempsrcarg && $gsexec -sDEVICE=pdfwrite $sharedflags -sOutputFile=$tempdstarg $intermediate";
+        // Limit the resolution used when ps2write must rasterize transparent pages.
+        return "$gsexec -sDEVICE=ps2write -r150 $sharedflags -sOutputFile=$intermediate $tempsrcarg"
+            . " && $gsexec -sDEVICE=pdfwrite $sharedflags $imageflags -sOutputFile=$tempdstarg $intermediate";
     }
 }
