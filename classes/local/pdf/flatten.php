@@ -27,7 +27,6 @@ use tool_fileredact\local\redaction_method;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class flatten implements redaction_method {
-
     /**
      * Flattens the file using ghostscript
      *
@@ -47,7 +46,8 @@ class flatten implements redaction_method {
         exec($command, $output, $code);
 
         // Test redaction process issues.
-        if ($code !== 0           // Non-zero return code.
+        if (
+            $code !== 0           // Non-zero return code.
             || !file_exists($dst) // Ensure new file exists.
         ) {
             // Something has gone wrong in the redaction process.

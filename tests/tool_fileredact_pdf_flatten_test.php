@@ -31,13 +31,13 @@ require_once(__DIR__ . '/compatibility_trait.php');
  * @copyright Catalyst IT, 2022
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
+final class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
     use compatibility_trait;
 
     /**
      * Check and ensure the fixture file has the markers we're testing for.
      */
-    public function test_fixture_has_js_markers() {
+    public function test_fixture_has_js_markers(): void {
         $pathname = __DIR__ . '/fixtures/js-link.pdf';
 
         // Ensure example pdf DOES contain javascript markers.
@@ -53,7 +53,7 @@ class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
      * @dataProvider quality_provider
      * @param string|false $quality Quality setting, or false for an unset setting.
      */
-    public function test_flattening_removes_js_markers($quality) {
+    public function test_flattening_removes_js_markers($quality): void {
         $this->resetAfterTest();
         if ($quality === false) {
             unset_config('pdfquality', 'tool_fileredact');
@@ -63,7 +63,7 @@ class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
         $pathname = $this->get_copy_of(__DIR__ . '/fixtures/js-link.pdf');
 
         // Convert example PDF.
-        (new pdf\flatten)->run((object) ['filename' => 'test.pdf'], ['pathname' => $pathname]);
+        (new pdf\flatten())->run((object) ['filename' => 'test.pdf'], ['pathname' => $pathname]);
 
         // Ensure the final pdf does NOT contain javascript markers, thus indicating it was flattened.
         exec('strings ' . $pathname, $output);
