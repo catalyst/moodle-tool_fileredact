@@ -78,16 +78,18 @@ class flatten implements redaction_method {
         $resolutionflag = '';
         $imageflags = '';
         if ($quality !== false && $quality !== 'default') {
-            $resolutions = ['150' => 300, '225' => 450, '300' => 600];
-            if (!isset($resolutions[$quality])) {
+            $preset = quality::tryFrom($quality);
+            if ($preset === null) {
                 throw new \coding_exception('Invalid PDF flattening quality setting');
             }
-            $resolutionflag = " -r$quality";
+            $resolution = $preset->value;
+            $monoresolution = $preset->get_monochrome_resolution();
+            $resolutionflag = " -r$resolution";
 
             // Add supported downsampling flags for images, Ghostscript >= 8.14 required.
-            $imageflags = " -dDownsampleColorImages=true -dColorImageResolution=$quality"
-                . " -dDownsampleGrayImages=true -dGrayImageResolution=$quality"
-                . " -dDownsampleMonoImages=true -dMonoImageResolution=$resolutions[$quality]";
+            $imageflags = " -dDownsampleColorImages=true -dColorImageResolution=$resolution"
+                . " -dDownsampleGrayImages=true -dGrayImageResolution=$resolution"
+                . " -dDownsampleMonoImages=true -dMonoImageResolution=$monoresolution";
         }
         // Use a 2 stage execution pipeline via a GS intermediate language that does not support active elements like Javascript.
         return "$gsexec -sDEVICE=ps2write$resolutionflag $sharedflags -sOutputFile=$intermediate $tempsrcarg"
