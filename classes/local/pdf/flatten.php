@@ -73,10 +73,10 @@ class flatten implements redaction_method {
         $intermediate = \escapeshellarg(get_request_storage_directory() . '/pdftemp');
         $tempdstarg = \escapeshellarg($dst);
         $tempsrcarg = \escapeshellarg($src);
-        $sharedflags = '-dSAFER -dBATCH -dNOPAUSE';
+        $sharedflags = ['-dSAFER', '-dBATCH', '-dNOPAUSE'];
+        $postscriptflags = [$gsexec, '-sDEVICE=ps2write'];
+        $pdfflags = [$gsexec, '-sDEVICE=pdfwrite', ...$sharedflags];
         $quality = get_config('tool_fileredact', 'pdfquality');
-        $resolutionflag = '';
-        $imageflags = '';
         if ($quality !== false && $quality !== quality::DEFAULT->value) {
             $preset = quality::tryFrom($quality);
             if ($preset === null) {
@@ -84,15 +84,20 @@ class flatten implements redaction_method {
             }
             $resolution = $preset->value;
             $monoresolution = $preset->get_monochrome_resolution();
-            $resolutionflag = " -r$resolution";
+            $postscriptflags[] = "-r$resolution";
 
             // Add supported downsampling flags for images, Ghostscript >= 8.14 required.
-            $imageflags = " -dDownsampleColorImages=true -dColorImageResolution=$resolution"
-                . " -dDownsampleGrayImages=true -dGrayImageResolution=$resolution"
-                . " -dDownsampleMonoImages=true -dMonoImageResolution=$monoresolution";
+            $pdfflags[] = '-dDownsampleColorImages=true';
+            $pdfflags[] = "-dColorImageResolution=$resolution";
+            $pdfflags[] = '-dDownsampleGrayImages=true';
+            $pdfflags[] = "-dGrayImageResolution=$resolution";
+            $pdfflags[] = '-dDownsampleMonoImages=true';
+            $pdfflags[] = "-dMonoImageResolution=$monoresolution";
         }
+        $postscriptflags = [...$postscriptflags, ...$sharedflags, "-sOutputFile=$intermediate", $tempsrcarg];
+        array_push($pdfflags, "-sOutputFile=$tempdstarg", $intermediate);
+
         // Use a 2 stage execution pipeline via a GS intermediate language that does not support active elements like Javascript.
-        return "$gsexec -sDEVICE=ps2write$resolutionflag $sharedflags -sOutputFile=$intermediate $tempsrcarg"
-            . " && $gsexec -sDEVICE=pdfwrite $sharedflags$imageflags -sOutputFile=$tempdstarg $intermediate";
+        return implode(' ', $postscriptflags) . ' && ' . implode(' ', $pdfflags);
     }
 }
