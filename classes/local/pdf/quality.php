@@ -24,17 +24,28 @@ namespace tool_fileredact\local\pdf;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 enum quality: string {
+    case DEFAULT = 'default';
     case DPI_150 = '150';
     case DPI_225 = '225';
     case DPI_300 = '300';
 
     /**
-     * Return the Ghostscript monochrome image resolution for this preset.
+     * Return the localized label for this preset.
      *
-     * @return int
+     * @return string
      */
-    public function get_monochrome_resolution(): int {
+    public function label(): string {
+        return get_string('pdfquality:' . $this->value, 'tool_fileredact');
+    }
+
+    /**
+     * Return the Ghostscript monochrome image resolution, or null for the default.
+     *
+     * @return int|null
+     */
+    public function get_monochrome_resolution(): ?int {
         return match ($this) {
+            self::DEFAULT => null,
             self::DPI_150 => 300,
             self::DPI_225 => 450,
             self::DPI_300 => 600,

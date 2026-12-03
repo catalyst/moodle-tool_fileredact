@@ -77,7 +77,7 @@ class flatten implements redaction_method {
         $quality = get_config('tool_fileredact', 'pdfquality');
         $resolutionflag = '';
         $imageflags = '';
-        if ($quality !== false && $quality !== 'default') {
+        if ($quality !== false && $quality !== quality::DEFAULT->value) {
             $preset = quality::tryFrom($quality);
             if ($preset === null) {
                 throw new \coding_exception('Invalid PDF flattening quality setting');

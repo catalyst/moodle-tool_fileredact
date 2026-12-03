@@ -88,6 +88,18 @@ final class tool_fileredact_pdf_flatten_test extends \advanced_testcase {
     }
 
     /**
+     * Quality choices use the corresponding localized setting labels.
+     */
+    public function test_quality_labels(): void {
+        foreach (pdf\quality::cases() as $quality) {
+            $this->assertSame(
+                get_string('pdfquality:' . $quality->value, 'tool_fileredact'),
+                $quality->label()
+            );
+        }
+    }
+
+    /**
      * Verify the selected quality changes both Ghostscript stages.
      */
     public function test_quality_command(): void {
