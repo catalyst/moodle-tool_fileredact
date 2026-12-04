@@ -27,7 +27,6 @@ use tool_fileredact\local\redaction_method;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class strip_exif implements redaction_method {
-
     /**
      * Strips the EXIF data from a given JPG file
      *

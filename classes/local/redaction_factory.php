@@ -25,7 +25,6 @@ namespace tool_fileredact\local;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class redaction_factory {
-
     /**
      * Returns a list of applicable redaction methods given the filetype.
      *

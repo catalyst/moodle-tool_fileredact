@@ -27,7 +27,6 @@ use tool_fileredact\local\redaction_method;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class flatten implements redaction_method {
-
     /**
      * Flattens the file using ghostscript
      *
@@ -47,7 +46,8 @@ class flatten implements redaction_method {
         exec($command, $output, $code);
 
         // Test redaction process issues.
-        if ($code !== 0           // Non-zero return code.
+        if (
+            $code !== 0           // Non-zero return code.
             || !file_exists($dst) // Ensure new file exists.
         ) {
             // Something has gone wrong in the redaction process.
@@ -70,11 +70,34 @@ class flatten implements redaction_method {
         global $CFG;
 
         $gsexec = \escapeshellarg($CFG->pathtogs);
-        $intermediate = get_request_storage_directory() . '/pdftemp';
+        $intermediate = \escapeshellarg(get_request_storage_directory() . '/pdftemp');
         $tempdstarg = \escapeshellarg($dst);
         $tempsrcarg = \escapeshellarg($src);
-        $sharedflags = '-dSAFER -dBATCH -dNOPAUSE';
+        $sharedflags = ['-dSAFER', '-dBATCH', '-dNOPAUSE'];
+        $postscriptflags = [$gsexec, '-sDEVICE=ps2write'];
+        $pdfflags = [$gsexec, '-sDEVICE=pdfwrite', ...$sharedflags];
+        $quality = get_config('tool_fileredact', 'pdfquality');
+        if ($quality !== false && $quality !== quality::DEFAULT->value) {
+            $preset = quality::tryFrom($quality);
+            if ($preset === null) {
+                throw new \coding_exception('Invalid PDF flattening quality setting');
+            }
+            $resolution = $preset->value;
+            $monoresolution = $preset->get_monochrome_resolution();
+            $postscriptflags[] = "-r$resolution";
+
+            // Add supported downsampling flags for images, Ghostscript >= 8.14 required.
+            $pdfflags[] = '-dDownsampleColorImages=true';
+            $pdfflags[] = "-dColorImageResolution=$resolution";
+            $pdfflags[] = '-dDownsampleGrayImages=true';
+            $pdfflags[] = "-dGrayImageResolution=$resolution";
+            $pdfflags[] = '-dDownsampleMonoImages=true';
+            $pdfflags[] = "-dMonoImageResolution=$monoresolution";
+        }
+        $postscriptflags = [...$postscriptflags, ...$sharedflags, "-sOutputFile=$intermediate", $tempsrcarg];
+        array_push($pdfflags, "-sOutputFile=$tempdstarg", $intermediate);
+
         // Use a 2 stage execution pipeline via a GS intermediate language that does not support active elements like Javascript.
-        return "$gsexec -sDEVICE=ps2write $sharedflags -sOutputFile=$intermediate $tempsrcarg && $gsexec -sDEVICE=pdfwrite $sharedflags -sOutputFile=$tempdstarg $intermediate";
+        return implode(' ', $postscriptflags) . ' && ' . implode(' ', $pdfflags);
     }
 }

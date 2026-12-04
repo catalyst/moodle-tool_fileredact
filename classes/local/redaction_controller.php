@@ -27,7 +27,6 @@ namespace tool_fileredact\local;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class redaction_controller {
-
     /** @var \stdClass File record */
     private $filerecord;
 

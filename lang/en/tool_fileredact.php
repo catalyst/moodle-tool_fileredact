@@ -26,14 +26,20 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['enabled'] = 'Enable/disable this plugin';
-$string['notifytarget'] = 'Display errors to';
-$string['jpgstripexifenabled_help'] = 'Removes EXIF data from all incoming JPEG files, which might include GPS / Location, personal information and other sensitive data.';
 $string['jpgstripexifenabled'] = 'Enable/disable JPG EXIF stripping';
+$string['jpgstripexifenabled_help'] = 'Removes EXIF data from all incoming JPEG files, which might include GPS / Location, personal information and other sensitive data.';
+$string['notifytarget'] = 'Display errors to';
 $string['notifytarget:admins'] = 'Admins';
 $string['notifytarget:everyone'] = 'Everyone';
 $string['notifytarget:no-one'] = 'No-one';
-$string['pdfflattenenabled_help'] = 'Flattening a pdf may remove expected functionality, but will remove javascript, actions, events, etc, and try to preserve basic functionality, such as text search if available in the original PDF.';
 $string['pdfflattenenabled'] = 'Enable/disable PDF flatten';
+$string['pdfflattenenabled_help'] = 'Flattening a pdf may remove expected functionality, but will remove javascript, actions, events, etc, and try to preserve basic functionality, such as text search if available in the original PDF.';
+$string['pdfquality'] = 'PDF flattening quality';
+$string['pdfquality:150'] = '150 dpi (300 dpi monochrome)';
+$string['pdfquality:225'] = '225 dpi (450 dpi monochrome)';
+$string['pdfquality:300'] = '300 dpi (600 dpi monochrome)';
+$string['pdfquality:default'] = 'Ghostscript default';
+$string['pdfquality_help'] = 'Choose the resolution for rasterized pages and downsampled images. Lower resolutions can reduce file size at the cost of image detail. The default uses Ghostscript settings without additional resolution or downsampling options.';
 $string['pluginname'] = 'File Redact';
 $string['privacy:metadata'] = 'The fileredact tool does not store any data';
 $string['redactionfailed:failedtoprocess'] = 'Redaction failed: failed to process file';

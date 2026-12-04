@@ -31,37 +31,37 @@ require_once(__DIR__ . '/compatibility_trait.php');
  * @copyright Catalyst IT, 2022
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class tool_fileredact_jpg_exif_stripping_test extends \advanced_testcase {
+final class tool_fileredact_jpg_exif_stripping_test extends \advanced_testcase {
     use compatibility_trait;
 
     /**
      * Check and ensure the fixture file has the markers we're testing for.
      */
-    public function test_fixture_has_gps_markers() {
+    public function test_fixture_has_gps_markers(): void {
         $pathname = __DIR__ . '/fixtures/gps.jpg';
 
         $exiftoolexec = \escapeshellarg('exiftool');
         exec("$exiftoolexec $pathname", $output);
         $output = implode($output);
-        $this->compatible_assertStringContainsString('GPS Latitude', $output);
-        $this->compatible_assertStringContainsString('GPS Longitude', $output);
+        $this->compatible_assert_string_contains_string('GPS Latitude', $output);
+        $this->compatible_assert_string_contains_string('GPS Longitude', $output);
     }
 
     /**
      * Test to ensure the JPG is processed, and returns no GPS information
      */
-    public function test_method_removes_gps_markers() {
+    public function test_method_removes_gps_markers(): void {
         $pathname = $this->get_copy_of(__DIR__ . '/fixtures/gps.jpg');
 
         // Convert example jpg.
-        (new jpg\strip_exif)->run((object) ['filename' => 'test.jpg'], ['pathname' => $pathname]);
+        (new jpg\strip_exif())->run((object) ['filename' => 'test.jpg'], ['pathname' => $pathname]);
 
         // Ensure the final jpg does NOT contain sensitive markers (e.g. GPS), thus indicating it was redacted.
         $exiftoolexec = \escapeshellarg('exiftool');
         exec("$exiftoolexec $pathname", $output);
         $output = implode($output);
-        $this->compatible_assertStringNotContainsString('GPS Latitude', $output);
-        $this->compatible_assertStringNotContainsString('GPS Longitude', $output);
+        $this->compatible_assert_string_not_contains_string('GPS Latitude', $output);
+        $this->compatible_assert_string_not_contains_string('GPS Longitude', $output);
     }
 
     /**

@@ -31,9 +31,7 @@ namespace tool_fileredact;
  * PHPUnit compatability wrapper to operate over several versions of PHPUnit.
  */
 trait compatibility_trait {
-
     // PHPUnit backwards compatible methods which handles the fallback to previous version calls.
-    // @codingStandardsIgnoreStart
 
     /**
      * Asserts whether the needle was found in the given haystack
@@ -42,7 +40,7 @@ trait compatibility_trait {
      * @param  string $haystack
      * @param  string $message
      */
-    public function compatible_assertStringContainsString(string $needle, string $haystack, string $message = ''): void {
+    public function compatible_assert_string_contains_string(string $needle, string $haystack, string $message = ''): void {
         if (method_exists($this, 'assertStringContainsString')) {
             $this->assertStringContainsString($needle, $haystack, $message);
         } else {
@@ -57,12 +55,11 @@ trait compatibility_trait {
      * @param  string $haystack
      * @param  string $message
      */
-    public function compatible_assertStringNotContainsString(string $needle, string $haystack, string $message = ''): void {
+    public function compatible_assert_string_not_contains_string(string $needle, string $haystack, string $message = ''): void {
         if (method_exists($this, 'assertStringNotContainsString')) {
             $this->assertStringNotContainsString($needle, $haystack, $message);
         } else {
             $this->assertNotContains($needle, $haystack, $message);
         }
     }
-    // @codingStandardsIgnoreEnd
 }

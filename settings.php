@@ -24,6 +24,7 @@
  */
 
 use tool_fileredact\local\notification;
+use tool_fileredact\local\pdf\quality;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -60,6 +61,17 @@ if ($hassiteconfig) {
             get_string('pdfflattenenabled', 'tool_fileredact'),
             get_string('pdfflattenenabled_help', 'tool_fileredact'),
             '1'
+        ));
+        $qualitychoices = [];
+        foreach (quality::cases() as $quality) {
+            $qualitychoices[$quality->value] = $quality->label();
+        }
+        $settings->add(new admin_setting_configselect(
+            'tool_fileredact/pdfquality',
+            get_string('pdfquality', 'tool_fileredact'),
+            get_string('pdfquality_help', 'tool_fileredact'),
+            quality::DEFAULT->value,
+            $qualitychoices
         ));
 
         // JPG EXIF stripping.
